@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Colaboración con KrendoBlox</title>
+  <title>KrendoBlox</title>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   <style>
     * { box-sizing: border-box; }
@@ -20,6 +20,7 @@
       --error-text: #cc0000;
       --error-border: #ffcccc;
       --badge-bg: #e9ecef;
+      --tab-bg: #f0f0f0;
     }
 
     [data-theme="dark"] {
@@ -34,6 +35,7 @@
       --error-text: #ff8888;
       --error-border: #662222;
       --badge-bg: #2a2a2a;
+      --tab-bg: #2a2a2a;
     }
 
     body {
@@ -69,8 +71,37 @@
       display: flex;
       align-items: center;
       justify-content: center;
+      z-index: 100;
     }
     .theme-toggle:hover { color: var(--accent); }
+
+    /* Pestañas de navegación */
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 24px;
+      background: var(--tab-bg);
+      padding: 6px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+    .tab-btn {
+      flex: 1;
+      padding: 10px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 600;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .tab-btn.active {
+      background: var(--input-bg);
+      color: var(--accent);
+      box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+    }
 
     h1 {
       font-size: 24px;
@@ -80,22 +111,32 @@
     .subtitle {
       color: var(--muted);
       font-size: 14px;
-      margin: 0 0 24px 0;
+      margin: 0 0 20px 0;
     }
 
-    /* Contador compacto adaptado al tema */
-    .contador {
-      font-size: 13px;
-      font-weight: 500;
-      margin-bottom: 16px;
-      color: var(--text);
+    /* Contador y aviso de 12 AM */
+    .info-box {
+      margin-bottom: 20px;
       background: var(--badge-bg);
-      padding: 6px 12px;
-      border-radius: 20px;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
+      padding: 12px;
+      border-radius: 8px;
       border: 1px solid var(--border);
+      text-align: center;
+    }
+    .contador-txt {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+      margin: 0 0 4px 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .aviso-txt {
+      font-size: 12px;
+      color: var(--muted);
+      margin: 0;
     }
     .aviso-limite {
       display: none;
@@ -108,6 +149,14 @@
       text-align: center;
       border: 1px solid var(--error-border);
       font-weight: 500;
+    }
+
+    /* Formularios */
+    .form-section {
+      display: none; /* Ocultos por defecto */
+    }
+    .form-section.active {
+      display: block; /* Solo se muestra la pestaña activa */
     }
 
     label {
@@ -134,7 +183,7 @@
     }
     textarea { min-height: 100px; resize: vertical; }
 
-    /* Botón transparente "Contactar" */
+    /* Botones */
     .btn-contactar {
       background: transparent;
       color: var(--accent);
@@ -148,12 +197,8 @@
       margin-bottom: 10px;
       transition: all 0.2s;
     }
-    .btn-contactar:hover {
-      background: var(--accent);
-      color: #ffffff;
-    }
+    .btn-contactar:hover { background: var(--accent); color: #fff; }
 
-    /* Botón sólido "Enviar mensaje" */
     .btn-enviar {
       background: var(--accent);
       color: #ffffff;
@@ -167,17 +212,18 @@
       transition: background 0.2s;
     }
     .btn-enviar:hover { background: var(--accent-hover); }
-    .btn-enviar:disabled { opacity: 0.7; cursor: wait; }
+    .btn-enviar:disabled { opacity: 0.5; cursor: not-allowed; }
 
     .gracias {
       display: none;
       padding: 20px 0;
+      text-align: center;
     }
     .gracias h2 { font-size: 18px; margin: 0 0 8px 0; color: var(--accent); }
     .gracias p { color: var(--muted); margin: 0; font-size: 14px; line-height: 1.5; }
 
     .redes {
-      margin-top: 40px;
+      margin-top: 30px;
       padding-top: 20px;
       border-top: 1px solid var(--border);
     }
@@ -186,10 +232,7 @@
       font-size: 13px;
       margin: 0 0 10px 0;
     }
-    .botones-redes {
-      display: flex;
-      gap: 8px;
-    }
+    .botones-redes { display: flex; gap: 8px; }
     .boton-red {
       flex: 1;
       padding: 10px;
@@ -202,10 +245,7 @@
       color: var(--text);
       transition: all 0.2s;
     }
-    .boton-red:hover {
-      border-color: var(--accent);
-      color: var(--accent);
-    }
+    .boton-red:hover { border-color: var(--accent); color: var(--accent); }
 
     @media (max-width: 480px) {
       body { padding: 16px; }
@@ -222,54 +262,92 @@
   </button>
 
   <div class="container">
-    <h1>Colaboración con KrendoBlox</h1>
-    <p class="subtitle">Envíame tu propuesta para trabajar juntos.</p>
-
-    <!-- Contador compacto -->
-    <div class="contador" id="contador">
-      <i class="fa-regular fa-envelope"></i> Mensajes hoy: <span id="num-restantes">3</span>
+    
+    <!-- Pestañas para cambiar de sección -->
+    <div class="tabs">
+      <button class="tab-btn active" onclick="cambiarPestana('contacto')" id="tab-contacto">Contacto</button>
+      <button class="tab-btn" onclick="cambiarPestana('colaboracion')" id="tab-colaboracion">Colaboración</button>
     </div>
 
-    <!-- Aviso de límite alcanzado -->
+    <!-- CAJA DE INFORMACIÓN (Mensajes y las 12 AM) -->
+    <div class="info-box" id="info-box">
+      <p class="contador-txt"><i class="fa-regular fa-envelope"></i> Mensajes restantes hoy: <span id="num-restantes">3</span></p>
+      <p class="aviso-txt">Se te darán nuevos mensajes a las 12 de la noche.</p>
+    </div>
+
+    <!-- AVISO DE LÍMITE ALCANZADO -->
     <div id="aviso-limite" class="aviso-limite">
-      <i class="fa-solid fa-circle-exclamation"></i> Límite alcanzado. Podrás enviar de nuevo a las 12:00 de la noche.
+      <i class="fa-solid fa-circle-exclamation"></i> Límite alcanzado. Vuelve a las 12:00 AM.
     </div>
 
-    <form id="contact-form" action="https://api.web3forms.com/submit" method="POST">
-      <input type="hidden" name="access_key" value="77b58579-24b7-4113-b232-638ddce6b354">
-      <input type="hidden" name="subject" value="Propuesta de Colaboración">
-      <input type="hidden" name="from_name" value="De: gmail.com">
+    <!-- ================= SECCIÓN 1: CONTACTO NORMAL ================= -->
+    <div id="seccion-contacto" class="form-section active">
+      <h1>Contacto</h1>
+      <p class="subtitle">Envíame un mensaje y te responderé pronto.</p>
 
-      <label>
-        Tu correo de Gmail
-        <input type="email" name="email" required placeholder="tu@gmail.com" pattern=".+@gmail\.com" title="Debe ser una dirección de Gmail válida (ejemplo@gmail.com)">
-      </label>
+      <form id="form-contacto">
+        <input type="hidden" name="access_key" value="77b58579-24b7-4113-b232-638ddce6b354">
+        <input type="hidden" name="subject" value="Mensaje de Contacto">
+        <input type="hidden" name="from_name" value="De: gmail.com">
+        <input type="hidden" name="tipo" value="Contacto Normal">
 
-      <label>
-        Identificador de cuenta (ej: @krendoblox)
-        <input type="text" name="identificador" required placeholder="@tuusuario">
-      </label>
+        <label>
+          Tu correo de Gmail
+          <input type="email" name="email" required placeholder="tu@gmail.com" pattern=".+@gmail\.com" title="Debe ser una dirección de Gmail válida (ejemplo@gmail.com)">
+        </label>
 
-      <label>
-        Mensaje
-        <textarea name="message" required placeholder="¿Qué tipo de colaboración propones?"></textarea>
-      </label>
+        <label>
+          Mensaje
+          <textarea name="message" required placeholder="Escribe tu mensaje aquí..."></textarea>
+        </label>
 
-      <input type="checkbox" name="botcheck" style="display: none;">
+        <input type="checkbox" name="botcheck" style="display: none;">
+        <button type="submit" class="btn-enviar btn-form">Enviar mensaje</button>
+      </form>
+    </div>
 
-      <!-- Botón Contactar (transparente) -->
-      <button type="button" class="btn-contactar" onclick="document.querySelector('textarea').focus()">Contactar</button>
-      
-      <!-- Botón Enviar (sólido) -->
-      <button type="submit" class="btn-enviar" id="btn-enviar">Enviar mensaje</button>
-    </form>
+    <!-- ================= SECCIÓN 2: COLABORACIÓN ================= -->
+    <div id="seccion-colaboracion" class="form-section">
+      <h1>Colaboración con KrendoBlox</h1>
+      <p class="subtitle">Envíame tu propuesta para trabajar juntos.</p>
 
+      <form id="form-colaboracion">
+        <input type="hidden" name="access_key" value="77b58579-24b7-4113-b232-638ddce6b354">
+        <input type="hidden" name="subject" value="Propuesta de Colaboración">
+        <input type="hidden" name="from_name" value="De: gmail.com">
+        <input type="hidden" name="tipo" value="Colaboración">
+
+        <label>
+          Tu correo de Gmail
+          <input type="email" name="email" required placeholder="tu@gmail.com" pattern=".+@gmail\.com" title="Debe ser una dirección de Gmail válida">
+        </label>
+
+        <label>
+          Identificador de cuenta (ej: @krendoblox)
+          <input type="text" name="identificador" required placeholder="@tuusuario">
+        </label>
+
+        <label>
+          Mensaje
+          <textarea name="message" required placeholder="¿Qué tipo de colaboración propones?"></textarea>
+        </label>
+
+        <input type="checkbox" name="botcheck" style="display: none;">
+        
+        <!-- Botón extra "Contactar" -->
+        <button type="button" class="btn-contactar" onclick="document.querySelector('#form-colaboracion textarea').focus()">Contactar</button>
+        <button type="submit" class="btn-enviar btn-form">Enviar mensaje</button>
+      </form>
+    </div>
+
+    <!-- MENSAJE DE GRACIAS (Se muestra tras enviar) -->
     <div class="gracias" id="gracias">
-      <h2>¡Propuesta enviada!</h2>
-      <p>He recibido tu mensaje de colaboración. Revisaré tu cuenta y me pondré en contacto contigo por correo pronto.</p>
+      <h2 id="gracias-titulo">¡Mensaje enviado!</h2>
+      <p id="gracias-texto">Te responderé por correo pronto.</p>
     </div>
 
-    <div class="redes">
+    <!-- REDES SOCIALES -->
+    <div class="redes" id="redes">
       <p class="label-redes">Redes</p>
       <div class="botones-redes">
         <a href="https://www.tiktok.com/@krendoblx" target="_blank" rel="noopener" class="boton-red">
@@ -301,12 +379,31 @@
       localStorage.setItem('tema', nuevo);
     });
 
-    // ===== Lógica de Límite de 3 mensajes (Reinicio a las 12 local) =====
-    const form = document.getElementById('contact-form');
-    const gracias = document.getElementById('gracias');
-    const btn = document.getElementById('btn-enviar');
+    // ===== Cambio de Pestañas (Contacto / Colaboración) =====
+    function cambiarPestana(tipo) {
+      // Ocultar todas las secciones
+      document.getElementById('seccion-contacto').classList.remove('active');
+      document.getElementById('seccion-colaboracion').classList.remove('active');
+      document.getElementById('tab-contacto').classList.remove('active');
+      document.getElementById('tab-colaboracion').classList.remove('active');
+
+      // Mostrar la seleccionada
+      if(tipo === 'contacto') {
+        document.getElementById('seccion-contacto').classList.add('active');
+        document.getElementById('tab-contacto').classList.add('active');
+      } else {
+        document.getElementById('seccion-colaboracion').classList.add('active');
+        document.getElementById('tab-colaboracion').classList.add('active');
+      }
+    }
+
+    // ===== Lógica de Límite (Reinicio a las 12 local) =====
+    const infoBox = document.getElementById('info-box');
     const avisoLimite = document.getElementById('aviso-limite');
     const numRestantes = document.getElementById('num-restantes');
+    const formularios = document.querySelectorAll('form');
+    const botonesEnviar = document.querySelectorAll('.btn-enviar');
+    const graciasDiv = document.getElementById('gracias');
 
     const fechaLocal = new Date();
     const hoy = `${fechaLocal.getFullYear()}-${String(fechaLocal.getMonth() + 1).padStart(2, '0')}-${String(fechaLocal.getDate()).padStart(2, '0')}`;
@@ -324,60 +421,73 @@
 
       if (restantes <= 0) {
         avisoLimite.style.display = 'block';
-        btn.disabled = true;
-        btn.textContent = 'Límite alcanzado';
-        btn.style.opacity = '0.5';
+        botonesEnviar.forEach(btn => {
+          btn.disabled = true;
+          btn.textContent = 'Límite alcanzado';
+        });
       } else {
         avisoLimite.style.display = 'none';
-        btn.disabled = false;
-        btn.textContent = 'Enviar mensaje';
-        btn.style.opacity = '1';
+        botonesEnviar.forEach(btn => {
+          btn.disabled = false;
+          btn.textContent = 'Enviar mensaje';
+        });
       }
     }
 
     actualizarUI();
 
-    // ===== Envío del formulario con Validación de Gmail =====
-    form.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      
-      const emailInput = form.querySelector('input[name="email"]').value.trim();
-
-      // Validación estricta de Gmail
-      if (!emailInput.toLowerCase().endsWith('@gmail.com')) {
-        alert('Por favor, introduce una dirección de Gmail válida (debe terminar en @gmail.com).');
-        return;
-      }
-
-      if (limiteData.conteo >= 3) {
-        actualizarUI();
-        return; 
-      }
-
-      btn.disabled = true;
-      btn.textContent = 'Enviando...';
-
-      try {
-        const res = await fetch(form.action, { method: 'POST', body: new FormData(form) });
-        const data = await res.json();
+    // ===== Envío de CUALQUIER Formulario =====
+    formularios.forEach(form => {
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
         
-        if (data.success) {
-          limiteData.conteo += 1;
-          localStorage.setItem('limite_mensajes', JSON.stringify(limiteData));
-          
+        if (limiteData.conteo >= 3) {
           actualizarUI();
-
-          form.style.display = 'none';
-          document.getElementById('contador').style.display = 'none';
-          gracias.style.display = 'block';
-        } else {
-          alert('No se pudo enviar. Inténtalo de nuevo.');
-          actualizarUI();
+          return; 
         }
-      } catch (err) {
-        alert('Error de conexión. Inténtalo de nuevo.');
-        actualizarUI();
-      }
+
+        const btn = form.querySelector('.btn-enviar');
+        const textoOriginal = btn.textContent;
+        btn.disabled = true;
+        btn.textContent = 'Enviando...';
+
+        try {
+          const res = await fetch('https://api.web3forms.com/submit', { method: 'POST', body: new FormData(form) });
+          const data = await res.json();
+          
+          if (data.success) {
+            limiteData.conteo += 1;
+            localStorage.setItem('limite_mensajes', JSON.stringify(limiteData));
+            actualizarUI(); 
+
+            // Ocultar todo y mostrar mensaje de gracias
+            document.getElementById('seccion-contacto').style.display = 'none';
+            document.getElementById('seccion-colaboracion').style.display = 'none';
+            document.querySelector('.tabs').style.display = 'none';
+            infoBox.style.display = 'none';
+            avisoLimite.style.display = 'none';
+            graciasDiv.style.display = 'block';
+
+            // Cambiar texto de gracias dependiendo de qué formulario era
+            if (form.id === 'form-colaboracion') {
+              document.getElementById('gracias-titulo').textContent = '¡Propuesta enviada!';
+              document.getElementById('gracias-texto').textContent = 'He recibido tu mensaje de colaboración. Revisaré tu cuenta y me pondré en contacto por correo pronto.';
+            } else {
+              document.getElementById('gracias-titulo').textContent = '¡Mensaje enviado!';
+              document.getElementById('gracias-texto').textContent = 'Te responderé por correo pronto. ¡Estate pendiente a tu Gmail!';
+            }
+
+          } else {
+            alert('No se pudo enviar. Inténtalo de nuevo.');
+            btn.disabled = false;
+            btn.textContent = textoOriginal;
+          }
+        } catch (err) {
+          alert('Error de conexión. Inténtalo de nuevo.');
+          btn.disabled = false;
+          btn.textContent = textoOriginal;
+        }
+      });
     });
   </script>
 </body>
