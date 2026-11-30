@@ -3,10 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <!-- Aquí está el nombre de la pestaña -->
   <title>KrendoBlox Contacts</title>
-  <!-- Aquí está el logo de la web -->
-  <link rel="icon" type="image/png" href="https://static.iimg.live/uploads/stellar-image-2757.png">
+  <link rel="icon" type="image/png" href="https://static.iimg.live/uploads/awesome-view-5095.png">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   <style>
     * { box-sizing: border-box; }
@@ -19,6 +17,9 @@
       --accent-hover: #0b5ed7;
       --border: #d4d4d4;
       --input-bg: #ffffff;
+      --error-bg: #ffe5e5;
+      --error-text: #cc0000;
+      --error-border: #ffcccc;
     }
 
     [data-theme="dark"] {
@@ -29,6 +30,9 @@
       --accent-hover: #6db2ff;
       --border: #3a3a3a;
       --input-bg: #242424;
+      --error-bg: #441111;
+      --error-text: #ff8888;
+      --error-border: #662222;
     }
 
     body {
@@ -75,7 +79,32 @@
     .subtitle {
       color: var(--muted);
       font-size: 14px;
-      margin: 0 0 32px 0;
+      margin: 0 0 24px 0;
+    }
+
+    /* Estilos del contador y el error */
+    .contador {
+      font-size: 14px;
+      font-weight: bold;
+      margin-bottom: 16px;
+      color: var(--accent);
+      background: var(--input-bg);
+      padding: 8px 12px;
+      border-radius: 6px;
+      display: inline-block;
+      border: 1px solid var(--border);
+    }
+    .aviso-limite {
+      display: none;
+      background: var(--error-bg);
+      color: var(--error-text);
+      padding: 12px;
+      border-radius: 6px;
+      font-size: 14px;
+      margin-bottom: 20px;
+      text-align: center;
+      border: 1px solid var(--error-border);
+      font-weight: 500;
     }
 
     label {
@@ -172,6 +201,14 @@
     <h1>KrendoBlox Contacts</h1>
     <p class="subtitle">Envíame un mensaje y te responderé pronto.</p>
 
+    <!-- Contador de mensajes -->
+    <div class="contador" id="contador">Mensajes restantes hoy: <span id="num-restantes">3</span></div>
+
+    <!-- Error cuando se acaban -->
+    <div id="aviso-limite" class="aviso-limite">
+      <i class="fa-solid fa-circle-exclamation"></i> Has alcanzado el límite de 3 mensajes por hoy. Podrás volver a enviar a las 12:00 de la noche.
+    </div>
+
     <form id="contact-form" action="https://api.web3forms.com/submit" method="POST">
       <input type="hidden" name="access_key" value="77b58579-24b7-4113-b232-638ddce6b354">
       <input type="hidden" name="subject" value="mensaje">
@@ -189,12 +226,12 @@
 
       <input type="checkbox" name="botcheck" style="display: none;">
 
-      <button type="submit" class="enviar">Enviar mensaje</button>
+      <button type="submit" class="enviar" id="btn-enviar">Enviar mensaje</button>
     </form>
 
     <div class="gracias" id="gracias">
       <h2>Mensaje enviado</h2>
-      <p>Estate pendiente a tu Gmail, pronto te responderé.</p>
+      <p>Te responderé por correo pronto. ¡Estate pendiente a tu Gmail!</p>
     </div>
 
     <div class="redes">
@@ -211,6 +248,7 @@
   </div>
 
   <script>
+    // ===== Tema claro/oscuro =====
     const html = document.documentElement;
     const themeToggle = document.getElementById('themeToggle');
     const icon = themeToggle.querySelector('i');
@@ -228,30 +266,78 @@
       localStorage.setItem('tema', nuevo);
     });
 
+    // ===== Lógica de Límite de 3 mensajes (Reinicio a las 12 de la noche local) =====
     const form = document.getElementById('contact-form');
     const gracias = document.getElementById('gracias');
-    const btn = form.querySelector('button');
+    const btn = document.getElementById('btn-enviar');
+    const avisoLimite = document.getElementById('aviso-limite');
+    const numRestantes = document.getElementById('num-restantes');
 
+    // Obtener fecha local en formato YYYY-MM-DD
+    const fechaLocal = new Date();
+    const hoy = `${fechaLocal.getFullYear()}-${String(fechaLocal.getMonth() + 1).padStart(2, '0')}-${String(fechaLocal.getDate()).padStart(2, '0')}`;
+
+    let limiteData = JSON.parse(localStorage.getItem('limite_mensajes')) || { fecha: hoy, conteo: 0 };
+
+    // Si es un día nuevo (pasaron las 12 de la noche), reiniciamos el contador
+    if (limiteData.fecha !== hoy) {
+      limiteData = { fecha: hoy, conteo: 0 };
+      localStorage.setItem('limite_mensajes', JSON.stringify(limiteData));
+    }
+
+    // Función para actualizar los textos en pantalla
+    function actualizarUI() {
+      const restantes = 3 - limiteData.conteo;
+      numRestantes.textContent = restantes;
+
+      if (restantes <= 0) {
+        avisoLimite.style.display = 'block'; // Mostrar mensaje de error
+        btn.disabled = true;                 // Bloquear el botón
+        btn.textContent = 'Límite alcanzado';
+      } else {
+        avisoLimite.style.display = 'none';
+        btn.disabled = false;
+        btn.textContent = 'Enviar mensaje';
+      }
+    }
+
+    actualizarUI();
+
+    // ===== Envío del formulario =====
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
+      
+      // Si ya no hay créditos, mostramos el error y no dejamos pasar
+      if (limiteData.conteo >= 3) {
+        actualizarUI();
+        return; 
+      }
+
       btn.disabled = true;
       btn.textContent = 'Enviando...';
 
       try {
         const res = await fetch(form.action, { method: 'POST', body: new FormData(form) });
         const data = await res.json();
+        
         if (data.success) {
+          // Sumar 1 crédito usado
+          limiteData.conteo += 1;
+          localStorage.setItem('limite_mensajes', JSON.stringify(limiteData));
+          
+          actualizarUI(); // Actualiza el contador visual
+
+          // Ocultar formulario y mostrar mensaje de éxito
           form.style.display = 'none';
           gracias.style.display = 'block';
+          document.getElementById('contador').style.display = 'none'; // Ocultar contador al terminar
         } else {
           alert('No se pudo enviar. Inténtalo de nuevo.');
-          btn.disabled = false;
-          btn.textContent = 'Enviar mensaje';
+          actualizarUI();
         }
       } catch (err) {
         alert('Error de conexión. Inténtalo de nuevo.');
-        btn.disabled = false;
-        btn.textContent = 'Enviar mensaje';
+        actualizarUI();
       }
     });
   </script>
