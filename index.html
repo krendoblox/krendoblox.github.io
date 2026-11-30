@@ -3,8 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>KrendoBlox Contacts</title>
-  <link rel="icon" type="image/png" href="https://static.iimg.live/uploads/awesome-view-5095.png">
+  <title>Colaboración con KrendoBlox</title>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   <style>
     * { box-sizing: border-box; }
@@ -20,6 +19,7 @@
       --error-bg: #ffe5e5;
       --error-text: #cc0000;
       --error-border: #ffcccc;
+      --badge-bg: #e9ecef;
     }
 
     [data-theme="dark"] {
@@ -33,6 +33,7 @@
       --error-bg: #441111;
       --error-text: #ff8888;
       --error-border: #662222;
+      --badge-bg: #2a2a2a;
     }
 
     body {
@@ -82,16 +83,18 @@
       margin: 0 0 24px 0;
     }
 
-    /* Estilos del contador y el error */
+    /* Contador compacto adaptado al tema */
     .contador {
-      font-size: 14px;
-      font-weight: bold;
+      font-size: 13px;
+      font-weight: 500;
       margin-bottom: 16px;
-      color: var(--accent);
-      background: var(--input-bg);
-      padding: 8px 12px;
-      border-radius: 6px;
-      display: inline-block;
+      color: var(--text);
+      background: var(--badge-bg);
+      padding: 6px 12px;
+      border-radius: 20px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
       border: 1px solid var(--border);
     }
     .aviso-limite {
@@ -100,7 +103,7 @@
       color: var(--error-text);
       padding: 12px;
       border-radius: 6px;
-      font-size: 14px;
+      font-size: 13px;
       margin-bottom: 20px;
       text-align: center;
       border: 1px solid var(--error-border);
@@ -129,9 +132,29 @@
       outline: none;
       border-color: var(--accent);
     }
-    textarea { min-height: 110px; resize: vertical; }
+    textarea { min-height: 100px; resize: vertical; }
 
-    button.enviar {
+    /* Botón transparente "Contactar" */
+    .btn-contactar {
+      background: transparent;
+      color: var(--accent);
+      border: 2px solid var(--accent);
+      padding: 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 15px;
+      width: 100%;
+      font-weight: 600;
+      margin-bottom: 10px;
+      transition: all 0.2s;
+    }
+    .btn-contactar:hover {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    /* Botón sólido "Enviar mensaje" */
+    .btn-enviar {
       background: var(--accent);
       color: #ffffff;
       border: none;
@@ -141,10 +164,10 @@
       font-size: 15px;
       width: 100%;
       font-weight: 500;
-      margin-top: 8px;
+      transition: background 0.2s;
     }
-    button.enviar:hover { background: var(--accent-hover); }
-    button.enviar:disabled { opacity: 0.7; cursor: wait; }
+    .btn-enviar:hover { background: var(--accent-hover); }
+    .btn-enviar:disabled { opacity: 0.7; cursor: wait; }
 
     .gracias {
       display: none;
@@ -177,6 +200,7 @@
       background: transparent;
       border: 1px solid var(--border);
       color: var(--text);
+      transition: all 0.2s;
     }
     .boton-red:hover {
       border-color: var(--accent);
@@ -198,40 +222,51 @@
   </button>
 
   <div class="container">
-    <h1>KrendoBlox Contacts</h1>
-    <p class="subtitle">Envíame un mensaje y te responderé pronto.</p>
+    <h1>Colaboración con KrendoBlox</h1>
+    <p class="subtitle">Envíame tu propuesta para trabajar juntos.</p>
 
-    <!-- Contador de mensajes -->
-    <div class="contador" id="contador">Mensajes restantes hoy: <span id="num-restantes">3</span></div>
+    <!-- Contador compacto -->
+    <div class="contador" id="contador">
+      <i class="fa-regular fa-envelope"></i> Mensajes hoy: <span id="num-restantes">3</span>
+    </div>
 
-    <!-- Error cuando se acaban -->
+    <!-- Aviso de límite alcanzado -->
     <div id="aviso-limite" class="aviso-limite">
-      <i class="fa-solid fa-circle-exclamation"></i> Has alcanzado el límite de 3 mensajes por hoy. Podrás volver a enviar a las 12:00 de la noche.
+      <i class="fa-solid fa-circle-exclamation"></i> Límite alcanzado. Podrás enviar de nuevo a las 12:00 de la noche.
     </div>
 
     <form id="contact-form" action="https://api.web3forms.com/submit" method="POST">
       <input type="hidden" name="access_key" value="77b58579-24b7-4113-b232-638ddce6b354">
-      <input type="hidden" name="subject" value="mensaje">
+      <input type="hidden" name="subject" value="Propuesta de Colaboración">
       <input type="hidden" name="from_name" value="De: gmail.com">
 
       <label>
-        Tu correo
-        <input type="email" name="email" required placeholder="tu@gmail.com">
+        Tu correo de Gmail
+        <input type="email" name="email" required placeholder="tu@gmail.com" pattern=".+@gmail\.com" title="Debe ser una dirección de Gmail válida (ejemplo@gmail.com)">
+      </label>
+
+      <label>
+        Identificador de cuenta (ej: @krendoblox)
+        <input type="text" name="identificador" required placeholder="@tuusuario">
       </label>
 
       <label>
         Mensaje
-        <textarea name="message" required placeholder="Escribe tu mensaje..."></textarea>
+        <textarea name="message" required placeholder="¿Qué tipo de colaboración propones?"></textarea>
       </label>
 
       <input type="checkbox" name="botcheck" style="display: none;">
 
-      <button type="submit" class="enviar" id="btn-enviar">Enviar mensaje</button>
+      <!-- Botón Contactar (transparente) -->
+      <button type="button" class="btn-contactar" onclick="document.querySelector('textarea').focus()">Contactar</button>
+      
+      <!-- Botón Enviar (sólido) -->
+      <button type="submit" class="btn-enviar" id="btn-enviar">Enviar mensaje</button>
     </form>
 
     <div class="gracias" id="gracias">
-      <h2>Mensaje enviado</h2>
-      <p>Te responderé por correo pronto. ¡Estate pendiente a tu Gmail!</p>
+      <h2>¡Propuesta enviada!</h2>
+      <p>He recibido tu mensaje de colaboración. Revisaré tu cuenta y me pondré en contacto contigo por correo pronto.</p>
     </div>
 
     <div class="redes">
@@ -266,48 +301,54 @@
       localStorage.setItem('tema', nuevo);
     });
 
-    // ===== Lógica de Límite de 3 mensajes (Reinicio a las 12 de la noche local) =====
+    // ===== Lógica de Límite de 3 mensajes (Reinicio a las 12 local) =====
     const form = document.getElementById('contact-form');
     const gracias = document.getElementById('gracias');
     const btn = document.getElementById('btn-enviar');
     const avisoLimite = document.getElementById('aviso-limite');
     const numRestantes = document.getElementById('num-restantes');
 
-    // Obtener fecha local en formato YYYY-MM-DD
     const fechaLocal = new Date();
     const hoy = `${fechaLocal.getFullYear()}-${String(fechaLocal.getMonth() + 1).padStart(2, '0')}-${String(fechaLocal.getDate()).padStart(2, '0')}`;
 
     let limiteData = JSON.parse(localStorage.getItem('limite_mensajes')) || { fecha: hoy, conteo: 0 };
 
-    // Si es un día nuevo (pasaron las 12 de la noche), reiniciamos el contador
     if (limiteData.fecha !== hoy) {
       limiteData = { fecha: hoy, conteo: 0 };
       localStorage.setItem('limite_mensajes', JSON.stringify(limiteData));
     }
 
-    // Función para actualizar los textos en pantalla
     function actualizarUI() {
       const restantes = 3 - limiteData.conteo;
       numRestantes.textContent = restantes;
 
       if (restantes <= 0) {
-        avisoLimite.style.display = 'block'; // Mostrar mensaje de error
-        btn.disabled = true;                 // Bloquear el botón
+        avisoLimite.style.display = 'block';
+        btn.disabled = true;
         btn.textContent = 'Límite alcanzado';
+        btn.style.opacity = '0.5';
       } else {
         avisoLimite.style.display = 'none';
         btn.disabled = false;
         btn.textContent = 'Enviar mensaje';
+        btn.style.opacity = '1';
       }
     }
 
     actualizarUI();
 
-    // ===== Envío del formulario =====
+    // ===== Envío del formulario con Validación de Gmail =====
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
       
-      // Si ya no hay créditos, mostramos el error y no dejamos pasar
+      const emailInput = form.querySelector('input[name="email"]').value.trim();
+
+      // Validación estricta de Gmail
+      if (!emailInput.toLowerCase().endsWith('@gmail.com')) {
+        alert('Por favor, introduce una dirección de Gmail válida (debe terminar en @gmail.com).');
+        return;
+      }
+
       if (limiteData.conteo >= 3) {
         actualizarUI();
         return; 
@@ -321,16 +362,14 @@
         const data = await res.json();
         
         if (data.success) {
-          // Sumar 1 crédito usado
           limiteData.conteo += 1;
           localStorage.setItem('limite_mensajes', JSON.stringify(limiteData));
           
-          actualizarUI(); // Actualiza el contador visual
+          actualizarUI();
 
-          // Ocultar formulario y mostrar mensaje de éxito
           form.style.display = 'none';
+          document.getElementById('contador').style.display = 'none';
           gracias.style.display = 'block';
-          document.getElementById('contador').style.display = 'none'; // Ocultar contador al terminar
         } else {
           alert('No se pudo enviar. Inténtalo de nuevo.');
           actualizarUI();
