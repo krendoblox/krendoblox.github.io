@@ -183,22 +183,7 @@
     }
     textarea { min-height: 100px; resize: vertical; }
 
-    /* Botones */
-    .btn-contactar {
-      background: transparent;
-      color: var(--accent);
-      border: 2px solid var(--accent);
-      padding: 10px;
-      border-radius: 6px;
-      cursor: pointer;
-      font-size: 15px;
-      width: 100%;
-      font-weight: 600;
-      margin-bottom: 10px;
-      transition: all 0.2s;
-    }
-    .btn-contactar:hover { background: var(--accent); color: #fff; }
-
+    /* Botón de enviar */
     .btn-enviar {
       background: var(--accent);
       color: #ffffff;
@@ -309,7 +294,7 @@
     <!-- ================= SECCIÓN 2: COLABORACIÓN ================= -->
     <div id="seccion-colaboracion" class="form-section">
       <h1>Colaboración con KrendoBlox</h1>
-      <p class="subtitle">Envíame tu propuesta para trabajar juntos.</p>
+      <p class="subtitle">Envíame tu propuesta para hacer un video juntos.</p>
 
       <form id="form-colaboracion">
         <input type="hidden" name="access_key" value="77b58579-24b7-4113-b232-638ddce6b354">
@@ -329,13 +314,11 @@
 
         <label>
           Mensaje
-          <textarea name="message" required placeholder="¿Qué tipo de colaboración propones?"></textarea>
+          <textarea name="message" required placeholder="¿Qué tipo de video tienes en mente?"></textarea>
         </label>
 
         <input type="checkbox" name="botcheck" style="display: none;">
         
-        <!-- Botón extra "Contactar" -->
-        <button type="button" class="btn-contactar" onclick="document.querySelector('#form-colaboracion textarea').focus()">Contactar</button>
         <button type="submit" class="btn-enviar btn-form">Enviar mensaje</button>
       </form>
     </div>
@@ -471,7 +454,7 @@
             // Cambiar texto de gracias dependiendo de qué formulario era
             if (form.id === 'form-colaboracion') {
               document.getElementById('gracias-titulo').textContent = '¡Propuesta enviada!';
-              document.getElementById('gracias-texto').textContent = 'He recibido tu mensaje de colaboración. Revisaré tu cuenta y me pondré en contacto por correo pronto.';
+              document.getElementById('gracias-texto').textContent = 'He recibido tu propuesta para hacer un video. Revisaré tu cuenta y me pondré en contacto contigo por correo pronto.';
             } else {
               document.getElementById('gracias-titulo').textContent = '¡Mensaje enviado!';
               document.getElementById('gracias-texto').textContent = 'Te responderé por correo pronto. ¡Estate pendiente a tu Gmail!';
